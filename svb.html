@@ -25,6 +25,8 @@ header p{margin:4px 0 0;color:var(--sub);font-size:14px}
 .list .t b{display:block;font-weight:600;word-break:keep-all}
 .list .t span{font-size:12px;color:var(--sub)}
 .list li.past{opacity:.5}
+.pastfold{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+.pastfold summary{cursor:pointer;color:var(--sub);font-weight:600;font-size:14px;padding:8px 4px}
 .list li.next{background:var(--soft);border-radius:10px}
 .next-tag{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:6px;font-size:11px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 .back{display:inline-block;margin-bottom:10px;color:var(--accent);font-weight:700;text-decoration:none}
@@ -86,9 +88,12 @@ function render(id){
 }
 function renderList(){
   const next = (POSTS.find(p => p.date >= ymd) || {}).id;
-  document.getElementById('main').innerHTML = '<ul class="list">' + POSTS.map(p =>
-    `<li class="${p.date<ymd?'past':''} ${p.id===next?'next':''}"><a href="#${p.id}"><div class="d">${p.label} (${p.dow})<small>${esc(p.time)}</small></div>
-     <div class="t"><span class="badge ${p.kind==='홍보'?'promo':''}">${p.kind}</span>${p.id===next?'<span class="next-tag">다음 발행</span>':''}${p.missing?` <span>· GPT 이미지 ${p.missing}장 필요</span>`:''}<b>${esc(p.title)}</b></div></a></li>`).join('') + '</ul>';
+  const row = p => `<li class="${p.date<ymd?'past':''} ${p.id===next?'next':''}"><a href="#${p.id}"><div class="d">${p.label} (${p.dow})<small>${esc(p.time)}</small></div>
+     <div class="t"><span class="badge ${p.kind==='홍보'?'promo':''}">${p.kind}</span>${p.id===next?'<span class="next-tag">다음 발행</span>':''}${p.missing?` <span>· GPT 이미지 ${p.missing}장 필요</span>`:''}<b>${esc(p.title)}</b></div></a></li>`;
+  const past = POSTS.filter(p => p.date < ymd), up = POSTS.filter(p => p.date >= ymd);
+  document.getElementById('main').innerHTML =
+    (up.length ? '<ul class="list">' + up.map(row).join('') + '</ul>' : '<p class="tip">예정된 소식이 없어요.</p>') +
+    (past.length ? `<details class="pastfold"><summary>발행 완료 ${past.length}개 보기</summary><ul class="list">${past.slice().reverse().map(row).join('')}</ul></details>` : '');
   window.scrollTo(0,0);
 }
 function route(){ const h = location.hash.slice(1); POSTS.some(p=>p.id===h) ? render(h) : renderList(); }
